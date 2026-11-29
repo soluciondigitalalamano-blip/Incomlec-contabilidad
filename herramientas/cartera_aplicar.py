@@ -11,6 +11,8 @@ anterior. En una corrida:
   - `historico`       <- se le agrega el agregado del corte que estaba publicado
   - `recaudoAnterior` <- los recibos que estaban publicados
   - `facturas`/`recibos` <- los del corte nuevo
+Tambien escribe CARTERA/corte.txt con la fecha del corte, para poder verificar
+el despliegue desde afuera.
   - `nit` y `ciu` no vienen en el Excel: se heredan por nombre de cliente de los
     cortes anteriores, y queda '' / 'Sin dato' cuando el cliente es nuevo.
 No toca `empresas`, `metas` ni `notasCarga`.
@@ -177,6 +179,15 @@ def main():
 
     with open(a.salida, 'w', encoding='utf-8') as fh:
         fh.write(src[:i] + nb + src[j:])
+
+    # Marcador en texto plano junto al dashboard. El DATA va dentro de un
+    # <script>, y las herramientas que leen la web publicada no ven los
+    # scripts: sin este archivo no hay forma de comprobar que Cloudflare
+    # Pages ya esté sirviendo el corte nuevo.
+    marcador = os.path.join(os.path.dirname(os.path.abspath(a.entrada)), 'corte.txt')
+    with open(marcador, 'w', encoding='utf-8') as fh:
+        fh.write('%s\n' % a.corte)
+    print('marcador: %s -> %s' % (marcador, a.corte))
 
     print('corte %s -> %s   facturas %d -> %d   recibos %d -> %d'
           % (corte_viejo, a.corte, len(fac_viejas), len(fac), len(rec_viejos), len(rec)))

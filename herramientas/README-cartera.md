@@ -23,6 +23,13 @@ node herramientas/cartera_validar.js /tmp/cartera_nuevo.html 2026-11-27
 cp /tmp/cartera_nuevo.html "CARTERA/index.html"
 ```
 
+El aplicador escribe además `CARTERA/corte.txt` con la fecha del corte. Ese
+archivo existe para una sola cosa: **verificar el despliegue**. El `DATA` vive
+dentro de un `<script>` y las herramientas que leen la web publicada no ven los
+scripts, así que la única manera de comprobar que Cloudflare Pages ya sirve el
+corte nuevo es pedir `https://incomlec-contabilidad.pages.dev/CARTERA/corte.txt`
+con WebFetch y ver la fecha. `curl` no llega a pages.dev desde este entorno.
+
 **El dashboard de Cartera no se edita a mano en ninguna parte.** El chip
 `Corte … · Semana …` y todo lo demás salen de `DATA.corte` y `DATA.semana`.
 Lo único que queda por fuera es el `index.html` de la RAÍZ: en
