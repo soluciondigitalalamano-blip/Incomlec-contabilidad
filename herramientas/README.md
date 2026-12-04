@@ -23,6 +23,14 @@ y en `window.PORTAL.informes` el objeto `id: 'facturacion'` con
   **por nombre de cabecera**, nunca por posición. Si se rompe algo, mirar primero aquí.
 - Los nombres de hoja son inconsistentes: `Febrero Incomlec`, `Marzo Suplec ` (con
   espacio final), `Mayo Incomelec `. El mes en curso va en `Incomelc` / `Suplec`, sin mes.
+- **El mes recien abierto puede no traer columna `Total <Mes>`** y escribir la cabecera
+  de semana como texto (`Semana 1`) en vez del numero `1`. Pasa en diciembre-2026. El
+  generador acepta ambas formas y, si no hay columna `Total <Mes>`, suma las semanas
+  del mes (imprime un AVISO). No es un error: el total cuadra igual contra `Total 2026`.
+- **El nombre de Incomelec esta escrito de tres formas** segun la hoja: `Incomelec`,
+  `Incomlec` e `Incomelc`. Cuando el mes en curso pasa a nombrarse (`Incomelc noviembre`)
+  la variante llega a la busqueda por mes, no solo al respaldo del mes en curso. Por eso
+  se detecta con `INCOM` sin `SUPLEC`, no con la lista de variantes.
 - `monthlyData` y `weeklyData` salen de la hoja `ACUMULADO`; los clientes y las
   facturas, de las hojas por mes. No se mezclan.
 - Las semanas finales en cero se recortan (el mes en curso trae semanas futuras vacías).

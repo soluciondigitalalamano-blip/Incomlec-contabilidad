@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Genera los bloques de datos del dashboard de Facturacion desde el Excel de ventas."""
-import sys, json, unicodedata, datetime
+import sys, json, re, unicodedata, datetime
 import openpyxl
 
 XLSX = sys.argv[1]
@@ -11,6 +11,20 @@ UP = {m.upper(): m for m in MONTHS}
 def norm(s):
     s = unicodedata.normalize("NFD", str(s or ""))
     return "".join(c for c in s if unicodedata.category(c) != "Mn").upper().strip()
+
+def es_incomelec(n):
+    """Hoja de Incomelec. El Excel escribe el nombre de varias formas segun el mes:
+    'Incomelec', 'Incomlec', 'Incomelc'. Basta con 'INCOM' y que no sea de Suplec."""
+    return "INCOM" in n and "SUPLEC" not in n
+
+def week_no(c):
+    """Numero de semana de una cabecera: 1..5 numerico, o texto tipo 'Semana 1'."""
+    if isinstance(c, bool): return None
+    if isinstance(c, (int, float)) and float(c) in (1, 2, 3, 4, 5): return int(c)
+    if isinstance(c, str):
+        m = re.match(r"^SEMANA\s*0*([1-5])$", norm(c))
+        if m: return int(m.group(1))
+    return None
 
 wb = openpyxl.load_workbook(XLSX, data_only=True)
 
@@ -30,8 +44,8 @@ while i < len(rows):
     if len(titles) == 1 and not any(norm(c) == "SEMANA N" for c in r):
         mes = UP[titles[0]]
         hdr = cells(rows[i+1]); dias = cells(rows[i+2])
-        # columnas de semana: las que en hdr son numero entero 1..5
-        wcols = [j for j, c in enumerate(hdr) if isinstance(c, (int, float)) and float(c) in (1,2,3,4,5)]
+        # columnas de semana: numero entero 1..5, o cabecera de texto 'Semana N'
+        wcols = [(j, w) for j, w in ((j, week_no(c)) for j, c in enumerate(hdr)) if w]
         data = {}
         for k in range(i+3, min(i+8, len(rows))):
             rr = cells(rows[k])
@@ -46,11 +60,18 @@ while i < len(rows):
         tcol = None
         for j, c in enumerate(hdr):
             if isinstance(c, str) and norm(c).startswith("TOTAL " + norm(mes)): tcol = j
-        monthly[mes] = {k: float(data[k][tcol] or 0) for k in ("Suplec","Incomelec","Intercompany")}
+        if tcol is not None:
+            monthly[mes] = {k: float(data[k][tcol] or 0) for k in ("Suplec","Incomelec","Intercompany")}
+        else:
+            # mes en curso sin columna 'Total <Mes>': el total es la suma de sus semanas
+            print("AVISO: %s no trae columna 'Total %s'; el total se suma por semanas"
+                  % (mes, mes), file=sys.stderr)
+            monthly[mes] = {k: sum(float(data[k][j] or 0) for j, _ in wcols)
+                            for k in ("Suplec","Incomelec","Intercompany")}
         wk = []
-        for j in wcols:
+        for j, wn in wcols:
             wk.append({
-                "semana": int(hdr[j]),
+                "semana": wn,
                 "rango": str(dias[j]).strip() if j < len(dias) and dias[j] != "" else "",
                 "Incomelec": float(data["Incomelec"][j] or 0),
                 "Suplec":    float(data["Suplec"][j] or 0),
@@ -78,7 +99,7 @@ def find_sheet(mes, empresa):
         if empresa == "S":
             is_emp = "SUPLEC" in n
         else:
-            is_emp = ("INCOMELEC" in n or "INCOMLEC" in n) and "SUPLEC" not in n
+            is_emp = es_incomelec(n)
         if is_emp and has_month: cands.append(name)
     if cands: return cands[0]
     # mes en curso: hojas sin nombre de mes ('Incomelc', 'Suplec')
@@ -87,7 +108,7 @@ def find_sheet(mes, empresa):
             n = norm(name)
             if any(norm(m)[:4] in n for m in MONTHS): continue
             if empresa == "S" and n == "SUPLEC": return name
-            if empresa == "I" and n in ("INCOMELC","INCOMELEC"): return name
+            if empresa == "I" and es_incomelec(n): return name
     return None
 
 COLS = {"nit": ("CC/NIT", "NIT", "CC / NIT"), "cliente": ("CLIENTE",),
