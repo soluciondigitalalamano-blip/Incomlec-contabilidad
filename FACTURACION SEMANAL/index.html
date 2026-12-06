@@ -714,7 +714,7 @@ footer.note{margin-top:24px;font-size:12px;color:var(--gray-500);text-align:cent
   <div class="main-grid">
     <div class="panel">
       <div class="panel-head">
-        <div class="panel-title">Evolución mensual <span class="muted" id="evolSubtitle">· Enero – Noviembre 2026</span></div>
+        <div class="panel-title">Evolución mensual <span class="muted" id="evolSubtitle">· Enero – Diciembre 2026</span></div>
         <div class="legend-row">
           <span class="legend-item"><span class="legend-dot" style="background:var(--green)"></span>Incomelec</span>
           <span class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>Suplec</span>
@@ -786,8 +786,8 @@ footer.note{margin-top:24px;font-size:12px;color:var(--gray-500);text-align:cent
 
 <script>
 /* ============== DATOS BASE ============== */
-const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre"];
-const MONTH_SHORT = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov"];
+const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const MONTH_SHORT = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 const PERIOD_LABEL = `${MONTHS[0]} \u2013 ${MONTHS[MONTHS.length-1]} 2026`;
 const PERIOD_SHORT = `${MONTH_SHORT[0]} \u2013 ${MONTH_SHORT[MONTH_SHORT.length-1]} 2026`;
 
@@ -878,7 +878,7 @@ const weeklyData = {
     { semana:4, rango:"23 al 27", Incomelec:1166907100.17, Suplec:790888974.01, Intercompany:182484003.8 }
   ],
   Diciembre: [
-    { semana:1, rango:"", Incomelec:237342574.7, Suplec:330116713.69, Intercompany:70622126.35 }
+    { semana:1, rango:"30 nov al 04 dic", Incomelec:237342574.7, Suplec:330116713.69, Intercompany:70622126.35 }
   ]
 };
 
@@ -1224,7 +1224,7 @@ function renderInsights(scopeData, total, prevData, prevLabel, scopeLabel){
   }
 
   const monthWeeksForInsight = weeklyData[state.month] || null;
-  if(monthWeeksForInsight && state.week==="all"){
+  if(monthWeeksForInsight && monthWeeksForInsight.length>1 && state.week==="all"){
     const lastWeek = monthWeeksForInsight[monthWeeksForInsight.length-1];
     const firstWeek = monthWeeksForInsight[0];
     const drop = firstWeek && lastWeek && rowTotal(firstWeek)!==0 ? ((rowTotal(lastWeek)-rowTotal(firstWeek))/rowTotal(firstWeek)*100) : 0;
