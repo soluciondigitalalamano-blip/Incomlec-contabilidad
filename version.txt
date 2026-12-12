@@ -1,0 +1,18 @@
+marcador de despliegue del portal de informes
+token: 20261212T024731Z-d6c248bd
+publicado: 2026-12-11 21:47 (hora de Bogota)
+base: commit 09d2712
+
+Para que sirve: el contenido de los tableros vive dentro de etiquetas <script>,
+que las herramientas que leen la web publicada no ven. Este archivo es texto
+plano, asi que pedir
+https://portal-informes-contabilidad.lidato.site/version.txt
+y comparar el token con el de este archivo en el repositorio es la unica forma
+de comprobar desde fuera que Cloudflare Pages ya esta sirviendo la version
+actual. Es el equivalente, para todo el portal, de CARTERA/corte.txt.
+
+Incluye:
+- CARTERA: pipeline de hojas Nacional/Exterior, prevKpi corregido, importes
+  que no se parten entre el numero y su unidad.
+- FACTURACION SEMANAL: Chart.js incrustado (sin CDN), importes y rangos que no
+  se parten, desborde horizontal en movil corregido, negativos como -$N.
