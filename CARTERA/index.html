@@ -74,7 +74,9 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:var(--font);background:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45}
-.num,.tnum{font-variant-numeric:tabular-nums}
+/* Un importe no se parte nunca entre el número y su unidad: en la vista
+   Comerciales a 900px, "$1,56 MM" quedaba como "$1,56" arriba y "MM" debajo. */
+.num,.tnum{font-variant-numeric:tabular-nums;white-space:nowrap}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 h1,h2,h3,h4,p{margin:0}
