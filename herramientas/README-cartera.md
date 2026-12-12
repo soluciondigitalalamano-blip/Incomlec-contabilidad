@@ -31,6 +31,14 @@ corte nuevo es pedir
 `https://portal-informes-contabilidad.lidato.site/CARTERA/corte.txt`
 con WebFetch y ver la fecha. `curl` no llega a ese dominio desde este entorno.
 
+Desde el 11-dic-2026 hay además un marcador para todo el portal:
+`herramientas/marcar_version.sh "<qué se publica>"` reescribe `version.txt` con
+un token nuevo. Se ejecuta antes del commit y, tras el push, se pide
+`https://portal-informes-contabilidad.lidato.site/version.txt` y se comprueba
+que trae ese token. `corte.txt` verifica la fecha del corte; `version.txt`
+verifica que Cloudflare ya sirva ESTA publicación, que es lo que no se podía
+comprobar en el tablero de Facturación.
+
 Ese es el **único** dominio que se usa para verificar y el único que puede
 aparecer en un correo o enlace al cliente. La URL `*.pages.dev` del proyecto
 sigue existiendo por dentro, pero no se usa ni se comparte: enlazarla arruina la
