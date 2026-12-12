@@ -21,6 +21,10 @@ import argparse, json, os, re, sys
 
 CAMPOS = ('emp','cli','nit','ciu','com','doc','num','fecha','fven',
           'val','pv','d1','d2','d3','d91','d181','d361')
+# La cartera del exterior va en dólares y sin NIT ni ciudad: la pestaña
+# Internacional no los usa.
+CAMPOS_INTER = ('emp','cli','com','doc','num','fecha','fven',
+                'val','pv','d1','d2','d3','d91','d181','d361')
 
 
 def avisa(msg):
@@ -123,6 +127,18 @@ def main():
     if not fac:
         sys.exit('ERROR: facturas.json está vacío.')
 
+    # Cartera del exterior (hoja "Cartera Exterior", en dólares) -> DATA.inter.
+    # No rota a `anterior` ni al histórico: la pestaña Internacional muestra
+    # solo el corte vigente, y el puente semanal es de la cartera nacional.
+    p_inter = os.path.join(a.datos, 'inter.json')
+    inter = None
+    if os.path.exists(p_inter):
+        inter = json.load(open(p_inter, encoding='utf-8'))
+        inter = [{k: f[k] for k in CAMPOS_INTER} for f in inter]
+    else:
+        avisa('no hay inter.json en %s: dejo DATA.inter como está. Si el insumo '
+              'trae hoja del exterior, vuelve a correr el generador.' % a.datos)
+
     # NIT y ciudad heredados
     dr = directorio(fac_viejas, ant_viejas)
     nuevos = set()
@@ -171,6 +187,9 @@ def main():
              'anterior')
     nb = uno(nb, r"\n  recibos: \[.*?\],",
              '\n  recibos: %s,' % json.dumps(rec, ensure_ascii=False), 'recibos')
+    if inter is not None:
+        nb = uno(nb, r"\n  inter: \[.*?\],",
+                 '\n  inter: %s,' % json.dumps(inter, ensure_ascii=False), 'inter')
     nb = uno(nb, r"\n  recaudoAnterior: \{.*?\},",
              '\n  recaudoAnterior: %s,' % json.dumps(recaudo_ant, ensure_ascii=False),
              'recaudoAnterior')
@@ -191,6 +210,10 @@ def main():
 
     print('corte %s -> %s   facturas %d -> %d   recibos %d -> %d'
           % (corte_viejo, a.corte, len(fac_viejas), len(fac), len(rec_viejos), len(rec)))
+    if inter is not None:
+        inter_viejas, _ = arr(blob, 'inter')
+        print('exterior (DATA.inter): %d -> %d documentos   US$%.2f'
+              % (len(inter_viejas), len(inter), sum(f['val'] for f in inter)))
     print('histórico: %d cortes (último agregado: %s)' % (len(hist), hist[-1]['fecha']))
     print('recaudoAnterior: %s por %s' % (recaudo_ant['semana'], recaudo_ant['total']))
     print('escrito en %s' % a.salida)

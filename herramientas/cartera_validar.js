@@ -75,6 +75,42 @@ const empresasValidas = Object.keys(DATA.empresas || {});
 const empresasRaras = [...new Set(fac.map(f => f.emp))].filter(e => !empresasValidas.includes(e));
 if (empresasRaras.length) err('empresas que no están en DATA.empresas: ' + empresasRaras.join(' | '));
 
+/* 3b. cartera del exterior (DATA.inter, en dólares, sin nit ni ciu) */
+const CAMPOS_INT = ['emp','cli','com','doc','num','fecha','fven',
+                    'val','pv','d1','d2','d3','d91','d181','d361'];
+const inter = DATA.inter || [];
+if (!Array.isArray(inter)) err('DATA.inter no es un arreglo');
+if (inter.length === 0) avi('no hay cartera del exterior: la pestaña Internacional queda vacía');
+let descInt = 0;
+inter.forEach((f, n) => {
+  CAMPOS_INT.forEach(k => { if (!(k in f)) err('inter ' + n + ' (' + f.num + ') sin campo ' + k); });
+  TRAMOS.concat('val').forEach(k => {
+    if (typeof f[k] !== 'number' || !isFinite(f[k])) err('inter ' + f.num + ': ' + k + ' no es número');
+    if (f[k] < 0) avi('inter ' + f.num + ': ' + k + ' es negativo (' + f[k] + ')');
+  });
+  const suma = TRAMOS.reduce((a, k) => a + (f[k] || 0), 0);
+  if (Math.abs(suma - f.val) > 1) { descInt++;
+    if (descInt <= 5) err('inter ' + f.num + ': tramos suman ' + suma.toFixed(2) + ' y val dice ' + f.val.toFixed(2)); }
+  if (!f.fecha) err('inter ' + f.num + ' sin fecha');
+});
+if (descInt > 5) err('en total ' + descInt + ' documentos del exterior descuadrados');
+const empIntRaras = [...new Set(inter.map(f => f.emp))].filter(e => !Object.keys(DATA.empresas || {}).includes(e));
+if (empIntRaras.length) err('empresas del exterior que no están en DATA.empresas: ' + empIntRaras.join(' | '));
+/* la cartera del exterior va en dólares: si aparece un valor del tamaño de los
+ * pesos es que se colaron filas de la hoja nacional en DATA.inter */
+const interGrande = inter.filter(f => f.val > 5e6);
+if (interGrande.length) {
+  err(interGrande.length + ' documento(s) del exterior con valor mayor a 5.000.000: ' +
+      'parecen pesos, no dólares (' + interGrande.slice(0, 3).map(f => f.num + '=' + f.val).join(', ') + ')');
+}
+/* y ningún documento puede estar en las dos carteras a la vez */
+const claveNal = new Set(fac.map(f => f.emp + '|' + f.doc + '|' + f.num));
+const dobles = inter.filter(f => claveNal.has(f.emp + '|' + f.doc + '|' + f.num));
+if (dobles.length) {
+  err(dobles.length + ' documento(s) están en la cartera nacional y en la del exterior: ' +
+      dobles.slice(0, 3).map(f => f.num).join(', '));
+}
+
 /* 4. recibos */
 const rec = DATA.recibos || [];
 if (rec.length === 0) avi('la semana no trae ningún recibo de caja');
@@ -129,6 +165,15 @@ console.log('  por vencer:     ' + cop(porVencer));
 console.log('  vencida:        ' + cop(vencida) + '  (' + (vencida / total * 100).toFixed(1) + '%)');
 console.log('  más de 90 días: ' + cop(mas90) + '  (' + (mas90 / total * 100).toFixed(1) + '%)');
 console.log('Recibos:          ' + rec.length + '   recaudo: ' + cop(recaudo));
+const usd = n => 'US$' + n.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const totInt = inter.reduce((a, f) => a + f.val, 0);
+const vencInt = totInt - inter.reduce((a, f) => a + f.pv, 0);
+const recExt = rec.filter(r => r.ext);
+console.log('Exterior:         ' + inter.length + ' documentos   ' + usd(totInt) +
+            '   vencida: ' + usd(vencInt) +
+            '   clientes: ' + new Set(inter.map(f => f.cli)).size);
+console.log('  recibos ext:    ' + recExt.length + '   ' + cop(recExt.reduce((a, r) => a + r.valor, 0)) +
+            ' (en pesos, dentro del recaudo)');
 Object.entries(fac.reduce((a, f) => (a[f.emp] = (a[f.emp] || 0) + f.val, a), {}))
   .forEach(([e, v]) => console.log('  ' + e + ': ' + cop(v)));
 

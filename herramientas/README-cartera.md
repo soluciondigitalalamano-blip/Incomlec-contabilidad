@@ -27,8 +27,15 @@ El aplicador escribe además `CARTERA/corte.txt` con la fecha del corte. Ese
 archivo existe para una sola cosa: **verificar el despliegue**. El `DATA` vive
 dentro de un `<script>` y las herramientas que leen la web publicada no ven los
 scripts, así que la única manera de comprobar que Cloudflare Pages ya sirve el
-corte nuevo es pedir `https://incomlec-contabilidad.pages.dev/CARTERA/corte.txt`
-con WebFetch y ver la fecha. `curl` no llega a pages.dev desde este entorno.
+corte nuevo es pedir
+`https://portal-informes-contabilidad.lidato.site/CARTERA/corte.txt`
+con WebFetch y ver la fecha. `curl` no llega a ese dominio desde este entorno.
+
+Ese es el **único** dominio que se usa para verificar y el único que puede
+aparecer en un correo o enlace al cliente. La URL `*.pages.dev` del proyecto
+sigue existiendo por dentro, pero no se usa ni se comparte: enlazarla arruina la
+entregabilidad del correo, porque los filtros de Microsoft 365 la puntúan como
+phishing.
 
 **El dashboard de Cartera no se edita a mano en ninguna parte.** El chip
 `Corte … · Semana …` y todo lo demás salen de `DATA.corte` y `DATA.semana`.
@@ -54,7 +61,30 @@ correo tampoco es fiable. Si los dos archivos se cambian de lugar, el total no
 cambia pero la partición por empresa queda al revés: el validador no lo detecta,
 así que revísalo antes de correr el generador.
 
-Cada libro trae dos hojas: `Cartera` (un documento por fila) y `Recibos`.
+### Las hojas de cada libro (cambiaron en diciembre de 2026)
+
+Hasta el corte 27-nov cada libro traía dos hojas: `Cartera` y `Recibos`. Desde
+el corte 4-dic la cartera viene **partida en dos**:
+
+| Hoja | Moneda | A dónde va |
+|---|---|---|
+| `Cartera Nacional` (antes `Cartera`) | pesos | `DATA.facturas` |
+| `Cartera Exterior` (antes `Cartera Inter`) | **dólares** | `DATA.inter`, pestaña Internacional |
+| `Recibos` | pesos | `DATA.recibos` |
+
+Las cabeceras de columna son las mismas en las dos hojas de cartera. Los
+nombres de las hojas han cambiado de semana a semana y uno viene con espacio al
+final (`'Cartera Exterior '` en Suplec), así que el generador busca varios alias
+con el nombre normalizado. Si algún viernes aparece otro nombre, se agrega a
+`HOJAS_NACIONAL` / `HOJAS_EXTERIOR` en `cartera_generar.py`; no hace falta nada
+más. La hoja del exterior es opcional: un libro sin clientes del exterior es
+válido y el generador solo lo avisa.
+
+En `Recibos`, los recibos de clientes del exterior se reconocen por la **cuenta
+contable `13051001`** (los nacionales van en `13050501`). Vienen en pesos, no en
+dólares, y sí suman al recaudo semanal; el generador les pone `ext: true` para
+que el dashboard los saque del puente de la cartera nacional y los muestre en
+Internacional.
 
 ## Trampas del Excel, ya resueltas en el generador
 
