@@ -46,6 +46,20 @@ while i < len(rows):
         hdr = cells(rows[i+1]); dias = cells(rows[i+2])
         # columnas de semana: numero entero 1..5, o cabecera de texto 'Semana N'
         wcols = [(j, w) for j, w in ((j, week_no(c)) for j, c in enumerate(hdr)) if w]
+        # El mes real del bloque es el de la columna 'Total <Mes>' que va DESPUES de las
+        # semanas; las 'Total <Mes>' anteriores son arrastres de los meses ya cerrados.
+        # La fila de titulo no es fiable: en el corte del 18-dic-2026 el bloque de
+        # diciembre venia titulado 'NOVIEMBRE' y diciembre se perdia en silencio.
+        if wcols:
+            wmax = max(j for j, _ in wcols)
+            propios = [UP[norm(c)[6:].strip()] for j, c in enumerate(hdr)
+                       if j > wmax and isinstance(c, str)
+                       and norm(c).startswith("TOTAL ") and norm(c)[6:].strip() in UP]
+            if propios and propios[-1] != mes:
+                print("AVISO: el bloque titulado '%s' trae la columna 'Total %s'; "
+                      "se toma %s (titulo mal escrito en el Excel)"
+                      % (mes, propios[-1], propios[-1]), file=sys.stderr)
+                mes = propios[-1]
         data = {}
         for k in range(i+3, min(i+8, len(rows))):
             rr = cells(rows[k])
