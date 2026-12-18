@@ -37,7 +37,7 @@ NUM_KEYS = ('val', 'pv', 'd1', 'd2', 'd3', 'd91', 'd181', 'd361')
 # 'Cartera Exterior ' con espacio al final), así que se buscan todos los
 # alias y la comparación va normalizada (sin tildes, espacios colapsados).
 HOJAS_NACIONAL = ('Cartera Nacional', 'Cartera')
-HOJAS_EXTERIOR = ('Cartera Exterior', 'Cartera Inter', 'Cartera Internacional')
+HOJAS_EXTERIOR = ('Cartera Exterior', 'Cartera Extranjera', 'Cartera Inter', 'Cartera Internacional')
 
 # Los recibos de clientes del exterior se reconocen por la cuenta contable:
 # 13051001 (clientes del exterior) frente a 13050501 (deudores nacionales).
