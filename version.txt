@@ -1,7 +1,7 @@
 marcador de despliegue del portal de informes
-token: 20261223T220405Z-f0ba0a3f
-publicado: 2026-12-23 17:04 (hora de Bogota)
-cambio: Facturacion corte 2026-12-23 (insumo corregido 16:59)
+token: 20261224T200647Z-6c899071
+publicado: 2026-12-24 15:06 (hora de Bogota)
+cambio: Cartera corte 2026-12-24
 
 Para que sirve: el contenido de los tableros vive dentro de etiquetas <script>,
 que las herramientas que leen la web publicada no ven. Este archivo es texto
